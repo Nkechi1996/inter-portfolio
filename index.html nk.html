@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nkechi Ukwueze - AI Portfolio Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            min-height: 600px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            gap: 8px;
+        }
+
+        .ai-indicator {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: 60px;
+        }
+
+        .message.ai {
+            justify-content: flex-start;
+        }
+
+        .message.ai .message-content {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            margin-right: 60px;
+        }
+
+        .message-content {
+            padding: 15px 20px;
+            border-radius: 18px;
+            max-width: 70%;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .ai-avatar {
+            background: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%);
+            color: white;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .input-field {
+            flex: 1;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s ease;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 18px;
+            margin-right: 60px;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #666;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .quick-questions {
+            padding: 0 20px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .quick-question {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .quick-question:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .welcome-message h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .quick-questions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Nkechi Naomi Ukwueze</h1>
+                <p>Business Analyst | Scrum Master</p>
+                <div class="ai-badge">
+                    <div class="ai-indicator"></div>
+                    AI Assistant Active
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="messages" id="messages">
+                <div class="welcome-message">
+                    <h2>👋 Welcome to my AI Assistant!</h2>
+                    <p>Ask me anything about my experience, skills, or why I'd be perfect for your team at CIBC Bank.</p>
+                </div>
+            </div>
+
+            <div class="quick-questions" id="quickQuestions">
+                <div class="quick-question" onclick="askQuestion('Tell me about your experience')">Tell me about your experience</div>
+                <div class="quick-question" onclick="askQuestion('What are your key projects?')">What are your key projects?</div>
+                <div class="quick-question" onclick="askQuestion('Why CIBC Bank?')">Why CIBC Bank?</div>
+                <div class="quick-question" onclick="askQuestion('What are your technical skills?')">What are your technical skills?</div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="avatar ai-avatar">NK</div>
+                <div>
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea 
+                        id="messageInput" 
+                        class="input-field" 
+                        placeholder="Ask me about my experience, projects, or skills..."
+                        rows="1"
+                    ></textarea>
+                    <button id="sendButton" class="send-button" onclick="sendMessage()">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const responses = {
+            // Experience and Background
+            'experience': `I'm a result-driven Business Analyst with 7+ years of progressive experience across IT, financial institutions, marketing, and consulting. I've worked with major organizations like Scotiabank, TD Canada Trust, and Kantar Group, specializing in business process optimization, capital markets, and technology solutions.
+
+My recent role at Scotiabank involved implementing the Fenergo KYC Application, where I served as an Integration Subject Matter Expert for SaaS model adoption and FenX migration. At TD Canada Trust, I led a Pega System Upgrade project, collaborating with credit card teams and creating comprehensive business requirements.`,
+
+            'skills': `My technical skills include:
+• Project Management & SDLC methodologies (Agile & Waterfall)
+• Tools: Jira, Confluence, Adobe Marketing, MS Office suite
+• Data analysis, SQL, UAT, and Data Governance
+• Regulatory Compliance and Product Vision
+
+Soft skills:
+• Adaptability and Analytical Thinking
+• Leadership and Problem-solving
+• Strong interpersonal communication and teamwork
+• Requirement elicitation and stakeholder management
+
+I'm also CSM® certified and working toward my CBAP certification.`,
+
+            'projects': `Here are my key projects and their impact:
+
+**Fenergo KYC Application (Scotiabank, 2024):**
+- Led integration efforts for SaaS model adoption and FenE to FenX migration
+- Oversaw AWS migrations using SQL expertise
+- Ensured seamless regulatory compliance implementation
+
+**Pega System Upgrade (TD Canada Trust, 2022-2024):**
+- Collaborated with credit card teams and stakeholders
+- Created comprehensive BRDs, use cases, and process workflows
+- Coordinated UAT efforts ensuring platform met all business requirements
+
+**Dairy Product Market Analysis (Kantar Group, 2017-2022):**
+- Implemented strategic plans that led to 19% increased productivity and 12% cost savings
+- Conducted SWOT analysis and identified market opportunities
+- Eliminated process bottlenecks through data-driven solutions`,
+
+            'cibc': `CIBC Bank would be an ideal fit for me because:
+
+**1. Financial Services Expertise:** My experience at Scotiabank and TD Canada Trust gives me deep understanding of banking operations, regulatory compliance, and financial technology systems.
+
+**2. Digital Transformation Skills:** I've successfully led technology implementations like Fenergo KYC and Pega upgrades, which align with CIBC's digital banking initiatives.
+
+**3. Risk Management Experience:** My background in capital markets, regulatory compliance, and KYC applications directly supports CIBC's risk management objectives.
+
+**4. Process Optimization:** I've consistently delivered measurable results - 19% productivity increase and 12% cost savings - which would benefit CIBC's operational efficiency goals.
+
+**5. Canadian Banking Knowledge:** Having worked with major Canadian banks, I understand the local regulatory environment and customer needs.
+
+My combination of technical expertise, financial services experience, and proven track record of delivering results makes me uniquely positioned to contribute to CIBC's continued success.`,
+
+            'education': `I have a strong educational foundation:
+
+**Current:** Masters of Digital Experience Innovation (in progress) - University of Waterloo, expected 2025
+**Completed:** Bachelor of Science (Hons), Social Statistics - Covenant University, 2017
+
+**Professional Certifications:**
+- CSM® (Certified Scrum Master) - 2023
+- CBAP (Certified Business Analysis Professional) - in progress
+
+This combination of statistical analysis background and digital innovation expertise positions me well for modern business analysis roles in the evolving financial sector.`,
+
+            'contact': `You can reach me at:
+📧 okoyenkechi9@gmail.com
+📱 +1 (647)-512-4877
+📍 Toronto, Ontario, Canada
+
+I'm always open to discussing new opportunities and how I can contribute to your organization's success!`,
+
+            'accomplishments': `My key accomplishments include:
+
+**Requirement Elicitation & Documentation:** Successfully collaborated with diverse stakeholders to analyze and document requirements for credit card specialist applications, providing clear guidance to development teams.
+
+**Process Improvement Leadership:** Led a team that identified inefficiencies in existing business processes, resulting in:
+- 19% increased productivity
+- 12% cost savings
+- Elimination of critical bottlenecks
+
+**Integration Expertise:** Served as Subject Matter Expert for SaaS model adoption and complex system migrations at major financial institutions.
+
+**Stakeholder Management:** Consistently maintained strong relationships across business, technical, and executive teams while delivering complex projects on time and within scope.`,
+
+            'target_roles': `I'm targeting senior Business Analyst and Scrum Master positions, particularly in financial services. My ideal roles involve:
+
+**Business Analysis Focus:**
+- Requirements gathering and documentation
+- Process optimization and improvement
+- Stakeholder collaboration and management
+- Technology implementation and integration
+
+**Scrum Master Responsibilities:**
+- Agile methodology implementation
+- Team facilitation and coaching
+- Sprint planning and retrospectives
+- Removing impediments for development teams
+
+**Industry Preference:**
+- Financial services (banks, fintech, investment firms)
+- Technology companies with financial products
+- Consulting firms serving financial clients
+
+I'm particularly interested in roles that combine my technical expertise with my passion for driving digital transformation in the financial sector.`
+        };
+
+        let conversationHistory = [];
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('messages');
+            const welcomeMessage = messagesContainer.querySelector('.welcome-message');
+            
+            if (welcomeMessage) {
+                welcomeMessage.style.display = 'none';
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+            
+            messageDiv.innerHTML = `
+                <div class="avatar ${isUser ? 'user-avatar' : 'ai-avatar'}">
+                    ${isUser ? 'YOU' : 'NK'}
+                </div>
+                <div class="message-content">${content}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            document.getElementById('typingIndicator').classList.add('show');
+            const messagesContainer = document.getElementById('messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').classList.remove('show');
+        }
+
+        function getResponse(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            // Keywords for different response categories
+            if (lowerQuestion.includes('experience') || lowerQuestion.includes('background') || lowerQuestion.includes('work')) {
+                return responses.experience;
+            }
+            
+            if (lowerQuestion.includes('skill') || lowerQuestion.includes('technical') || lowerQuestion.includes('tool')) {
+                return responses.skills;
+            }
+            
+            if (lowerQuestion.includes('project') || lowerQuestion.includes('accomplish') || lowerQuestion.includes('achievement')) {
+                return responses.projects;
+            }
+            
+            if (lowerQuestion.includes('cibc') || lowerQuestion.includes('bank') || lowerQuestion.includes('why') && (lowerQuestion.includes('fit') || lowerQuestion.includes('good') || lowerQuestion.includes('hire'))) {
+                return responses.cibc;
+            }
+            
+            if (lowerQuestion.includes('education') || lowerQuestion.includes('degree') || lowerQuestion.includes('certification') || lowerQuestion.includes('study')) {
+                return responses.education;
+            }
+            
+            if (lowerQuestion.includes('contact') || lowerQuestion.includes('reach') || lowerQuestion.includes('phone') || lowerQuestion.includes('email')) {
+                return responses.contact;
+            }
+            
+            if (lowerQuestion.includes('target') || lowerQuestion.includes('looking') || lowerQuestion.includes('role') || lowerQuestion.includes('position') || lowerQuestion.includes('job')) {
+                return responses.target_roles;
+            }
+            
+            if (lowerQuestion.includes('hello') || lowerQuestion.includes('hi') || lowerQuestion.includes('hey')) {
+                return "Hello! 👋 I'm Nkechi's AI assistant, and I'm excited to help you learn about her journey as a Business Analyst and Scrum Master. From her impactful work at major Canadian banks to her passion for digital innovation, there's so much to discover! What would you like to know?";
+            }
+
+            if (lowerQuestion.includes('personality') || lowerQuestion.includes('person') || lowerQuestion.includes('about you') || lowerQuestion.includes('who are you')) {
+                return `Let me tell you about Nkechi as a person! 🌟
+
+**🎯 Professional Passion:** She's genuinely passionate about solving complex business challenges through data-driven solutions. Her 19% productivity improvements and 12% cost savings aren't just numbers - they represent real problems solved for real people.
+
+**🇨🇦 Canadian Professional:** Based in Toronto, she brings that Canadian blend of politeness, inclusivity, and strong work ethic. Her experience across major Canadian institutions gives her deep cultural and regulatory insights.
+
+**🎓 Lifelong Learner:** Currently pursuing her Master's in Digital Experience Innovation at University of Waterloo while maintaining her CSM certification and working toward CBAP. She believes in staying ahead of industry trends.
+
+**🤝 Collaborative Leader:** Whether she's facilitating Scrum ceremonies or gathering requirements from diverse stakeholders, she excels at bringing people together to achieve common goals.
+
+**📊 Data Storyteller:** With her Social Statistics background, she doesn't just analyze data - she transforms it into compelling narratives that drive business decisions.`;
+            }
+            
+            if (lowerQuestion.includes('fun') || lowerQuestion.includes('interests') || lowerQuestion.includes('hobbies') || lowerQuestion.includes('outside work')) {
+                return `While I focus on professional matters, I can share that Nkechi's diverse background - from Social Statistics to Digital Innovation - suggests someone who enjoys connecting dots across different fields! 
+
+Her journey from statistics to business analysis to digital innovation shows someone who loves exploring how technology can solve real-world problems. 
+
+Want to know more about her professional projects or technical expertise? I'd love to share those stories! 🚀`;
+            }
+            
+            // Default response with helpful suggestions
+            return `I'd be happy to help you learn about Nkechi! I can tell you about:
+
+• Her 7+ years of business analysis experience
+• Key projects at Scotiabank, TD Canada Trust, and Kantar Group
+• Technical skills including Jira, SQL, Agile methodologies
+• Why she'd be a great fit for CIBC Bank
+• Her educational background and certifications
+• Her target roles and career interests
+
+What specifically would you like to know?`;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+            
+            // Show typing indicator
+            showTyping();
+            
+            // Hide suggestions after first interaction with smooth animation
+            const suggestionsContainer = document.getElementById('suggestionsContainer');
+            if (suggestionsContainer.style.display !== 'none') {
+                suggestionsContainer.style.transition = 'all 0.5s ease-out';
+                suggestionsContainer.style.opacity = '0';
+                suggestionsContainer.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    suggestionsContainer.style.display = 'none';
+                }, 500);
+            }
+            
+            // Simulate typing delay
+            setTimeout(() => {
+                hideTyping();
+                const response = getResponse(message);
+                addMessage(response);
+            }, 1500 + Math.random() * 1000);
+        }
+
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+
+        // Event listeners
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('messageInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Focus on input when page loads
+        window.addEventListener('load', function() {
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>
